@@ -32,11 +32,12 @@ function run(args) {
 }
 
 if (mode === "check") {
+  const serverFile = path.join(root, "server.js");
   const sourceFiles = [
-    path.join(root, "server.js"),
+    serverFile,
     ...filesUnder(publicDir, (name) => name.endsWith(".js"))
   ];
-  if (!fs.existsSync(sourceFiles[0])) {
+  if (!fs.existsSync(serverFile)) {
     console.error("Missing server.js");
     process.exit(1);
   }
@@ -45,12 +46,16 @@ if (mode === "check") {
     run(["--check", file]);
   }
 } else if (mode === "test") {
-  const testFiles = filesUnder(testsDir, (name) => name.endsWith(".test.cjs"));
+  // Only cyrus-* suites target the deployed Cyrus app. Other tests/ files
+  // belong to the legacy MahiCloud implementation kept in this repository.
+  const testFiles = filesUnder(testsDir, (name) =>
+    name.startsWith("cyrus-") && name.endsWith(".test.cjs")
+  );
   if (testFiles.length === 0) {
-    console.error("No test files found in tests/.");
+    console.error("No Cyrus test files found (expected tests/cyrus-*.test.cjs).");
     process.exit(1);
   }
-  console.log("Running " + testFiles.length + " test files.");
+  console.log("Running " + testFiles.length + " Cyrus test files.");
   run(["--test", ...testFiles.map((file) => path.relative(root, file))]);
 } else {
   console.error("Usage: node scripts/verify.js <check|test>");

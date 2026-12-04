@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/cyrus-*.test.cjs",
-    "check": "node --check server.js && node --check public/config.js && node --check public/provider-adapter.js && node --check public/cyrus-app.js"
+    "test": "node scripts/verify.js test",
+    "check": "node scripts/verify.js check"
   },
   "engines": {
     "node": ">=18"
